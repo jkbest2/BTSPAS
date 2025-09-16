@@ -305,7 +305,7 @@ n.bU <- n.b.flat + n.b.notflat
 logitP.cov <- as.matrix(logitP.cov)
 NlogitP.cov <- ncol(as.matrix(logitP.cov))
 
-# get the logitP's ready to allow for fixed values
+# get the logitP's ready to allow for fixed values.parallel
 logitP <- as.numeric(logitP.fixed)
 storage.mode(logitP) <- "double" # if there are no fixed logits, the default class will be logical which bombs
 free.logitP.index <- (1:Nstrata.cap)[ is.na(logitP.fixed)]  # free values are those where NA is specifed
@@ -357,17 +357,17 @@ if(debug2) {
 
 
 # create an initial plot of the fit
-plot.data <- data.frame(time=time, 
-                        logUguess=log(Uguess),
-                        spline=SplineDesign %*% init.bU, stringsAsFactors=FALSE)
-init.plot <- ggplot(data=plot.data, aes_(x=~time, y=~logUguess))+
-  ggtitle(title, subtitle="Initial spline fit to estimated log U[i]")+
-  geom_point()+
-  geom_line(aes_(y=~spline))+
-  xlab("Stratum")+ylab("log(U[i])")+
-  scale_x_continuous(breaks=seq(min(plot.data$time, na.rm=TRUE),max(plot.data$time, na.rm=TRUE),2))
+# plot.data <- data.frame(time=time, 
+#                         logUguess=log(Uguess),
+#                         spline=SplineDesign %*% init.bU, stringsAsFactors=FALSE)
+# init.plot <- ggplot(data=plot.data, aes_(x=~time, y=~logUguess))+
+#   ggtitle(title, subtitle="Initial spline fit to estimated log U[i]")+
+#   geom_point()+
+#   geom_line(aes_(y=~spline))+
+#   xlab("Stratum")+ylab("log(U[i])")+
+#   scale_x_continuous(breaks=seq(min(plot.data$time, na.rm=TRUE),max(plot.data$time, na.rm=TRUE),2))
 
-if(save.output.to.files)ggsave(init.plot, filename=paste(prefix,"-initialU.pdf",sep=""), height=4, width=6, units="in")
+# if(save.output.to.files)ggsave(init.plot, filename=paste(prefix,"-initialU.pdf",sep=""), height=4, width=6, units="in")
 #results$plots$plot.init <- init.plot  # do this after running the MCMC chain (see end of function)
 
 
@@ -414,7 +414,7 @@ results <- run.MCMC(modelFile=model.file,
                         initialSeed=InitialSeed,
                         working.directory=working.directory,
                         debug=debug)
-results$plots$plot.init <- init.plot  # save initial plot as well
+# results$plots$plot.init <- init.plot  # save initial plot as well
 
 return(results)
 }

@@ -282,10 +282,10 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
 }
 
   # Deprecation of sampling fraction.
-  if(any(sampfrac != 1)){
-    cat("***** ERROR ***** Sampling fraction is deprecated for any values other than 1. DO NOT USE ANYMORE. ")
-    return()
-  }
+  # if(any(sampfrac != 1)){
+  #   cat("***** ERROR ***** Sampling fraction is deprecated for any values other than 1. DO NOT USE ANYMORE. ")
+  #   return()
+  # }
 
 
   ## Define maximum travel time if not supplied by user
@@ -306,84 +306,84 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
   results.filename <- paste(prefix,"-results.txt",sep="")
 
   ## Open sink to output file
-  stdout <- vector('character')
-  report <- textConnection('stdout', 'wr', local = TRUE)
-  sink(report)
+  # stdout <- vector('character')
+  # report <- textConnection('stdout', 'wr', local = TRUE)
+  # sink(report)
   
   
-  cat(paste("Time Stratified Petersen with Non-Diagonal recaptures, error in smoothed U, and non-parametric modelling of travel times - ", date()))
-  cat("\nVersion: ", version)
+  # cat(paste("Time Stratified Petersen with Non-Diagonal recaptures, error in smoothed U, and non-parametric modelling of travel times - ", date()))
+  # cat("\nVersion: ", version)
 
-  cat("\n\n", title, "Results \n\n")
+  # cat("\n\n", title, "Results \n\n")
 
-  cat("*** Raw data *** (padded to match length of u2) \n")
+  # cat("*** Raw data *** (padded to match length of u2) \n")
   jump.indicator <- rep('   ', length(u2))
   jump.indicator[time %in% jump.after]<- '***'
   ex.n1 <- c(n1, rep(NA, length(u2)-length(n1)))
   ex.m2 <- rbind(m2,matrix(NA, nrow=length(u2)-length(n1), ncol=ncol(m2)))
   temp<- data.frame(time=time, n1=ex.n1, m2=ex.m2, u2=u2, logitP.cov=logitP.cov, jump=jump.indicator)
-  print(temp)
-  cat("\n\n")
+  # print(temp)
+  # cat("\n\n")
 
   ## Print information about jump points
-  cat("Jump point are after strata: ", jump.after)
-  if(length(jump.after)==0) cat("none - A single spline is fit")
+  # cat("Jump point are after strata: ", jump.after)
+  # if(length(jump.after)==0) cat("none - A single spline is fit")
 
   ## Print information about delta max
-  cat("\nMaximum travel time (Delta.max): ",Delta.max)
-  cat("\nFixed logitP indices are: ", logitP.fixed)
-  if(length(logitP.fixed)==0) cat("none - NO fixed values")
-  cat("\nFixed logitP values  are: ", logitP.fixed.values)
-  if(length(logitP.fixed)==0) cat("none - NO fixed values")
+  # cat("\nMaximum travel time (Delta.max): ",Delta.max)
+  # cat("\nFixed logitP indices are: ", logitP.fixed)
+  # if(length(logitP.fixed)==0) cat("none - NO fixed values")
+  # cat("\nFixed logitP values  are: ", logitP.fixed.values)
+  # if(length(logitP.fixed)==0) cat("none - NO fixed values")
 
   ## Obtain the Pooled Petersen estimator prior to fixup of bad.n1, bad.m2, and bad.u2 values
-  cat("\n\n*** Pooled Petersen Estimate prior to fixing bad n1, m2, or u2 values\n\n")
+  # cat("\n\n*** Pooled Petersen Estimate prior to fixing bad n1, m2, or u2 values\n\n")
   temp.n1 <- n1
   temp.m2 <- m2
   temp.u2 <- u2
 
-  cat("Total n1=", sum(temp.n1,na.rm=TRUE),";  m2=",sum(temp.m2,na.rm=TRUE),";  u2=",sum(temp.u2,na.rm=TRUE),"\n\n")
-  pp <- SimplePetersen(sum(temp.n1,na.rm=TRUE), sum(temp.m2,na.rm=TRUE), sum(temp.u2,na.rm=TRUE))
-  cat("Est U(total) ", format(round(pp$U.est),big.mark=","),"  (SE ", format(round(pp$U.se), big.mark=","), ")\n")
-  cat("Est N(total) ", format(round(pp$N.est),big.mark=","),"  (SE ", format(round(pp$N.se), big.mark=","), ")\n\n\n")
+  # cat("Total n1=", sum(temp.n1,na.rm=TRUE),";  m2=",sum(temp.m2,na.rm=TRUE),";  u2=",sum(temp.u2,na.rm=TRUE),"\n\n")
+  # pp <- SimplePetersen(sum(temp.n1,na.rm=TRUE), sum(temp.m2,na.rm=TRUE), sum(temp.u2,na.rm=TRUE))
+  # cat("Est U(total) ", format(round(pp$U.est),big.mark=","),"  (SE ", format(round(pp$U.se), big.mark=","), ")\n")
+  # cat("Est N(total) ", format(round(pp$N.est),big.mark=","),"  (SE ", format(round(pp$N.se), big.mark=","), ")\n\n\n")
   
 # Obtain the Pooled Petersen estimator after removal of entries with bad.n1, m2, or u2 values
   select.rel <- !(time[1:length(n1)] %in% bad.n1 | time[1:length(n1)] %in% bad.m2 )
   select.rec <- ! time %in% bad.u2
-  cat("\n\n*** Pooled Petersen Estimate after removing release and recovery strata flagged as bad ***\n\n")
-  cat("The following release strata were excluded: ",
-     if(length(time[!select.rel])>0){time[!select.rel]} else {" NONE"}, "\n")
-  cat("The following recovery strata were excluded: ",
-     if(length(time[!select.rec])>0){time[!select.rec]} else {" NONE"}, "\n")
+  # cat("\n\n*** Pooled Petersen Estimate after removing release and recovery strata flagged as bad ***\n\n")
+  # cat("The following release strata were excluded: ",
+  #    if(length(time[!select.rel])>0){time[!select.rel]} else {" NONE"}, "\n")
+  # cat("The following recovery strata were excluded: ",
+  #    if(length(time[!select.rec])>0){time[!select.rec]} else {" NONE"}, "\n")
 
   temp.n1 <- n1[select.rel]
   temp.m2 <- m2[select.rel]
   temp.u2 <- u2[select.rec]
 
-  cat("Total n1=", sum(temp.n1,na.rm=TRUE),";  m2=",sum(temp.m2,na.rm=TRUE),";  u2=",sum(temp.u2, na.rm=TRUE),"\n\n")
-  pp <- SimplePetersen(sum(temp.n1,na.rm=TRUE), sum(temp.m2,na.rm=TRUE), sum(temp.u2,na.rm=TRUE))
-  cat("Est U(total) ", format(round(pp$U.est),big.mark=","),"  (SE ", format(round(pp$U.se), big.mark=","), ")\n")
-  cat("Est N(total) ", format(round(pp$N.est),big.mark=","),"  (SE ", format(round(pp$N.se), big.mark=","), ")\n\n\n")
+  # cat("Total n1=", sum(temp.n1,na.rm=TRUE),";  m2=",sum(temp.m2,na.rm=TRUE),";  u2=",sum(temp.u2, na.rm=TRUE),"\n\n")
+  # pp <- SimplePetersen(sum(temp.n1,na.rm=TRUE), sum(temp.m2,na.rm=TRUE), sum(temp.u2,na.rm=TRUE))
+  # cat("Est U(total) ", format(round(pp$U.est),big.mark=","),"  (SE ", format(round(pp$U.se), big.mark=","), ")\n")
+  # cat("Est N(total) ", format(round(pp$N.est),big.mark=","),"  (SE ", format(round(pp$N.se), big.mark=","), ")\n\n\n")
 
   
   # Test if pooling can be done
   # We only do the release strata that are not flagged as bad and have no missing values
-  cat("*** Test if pooled Petersen is allowable. [Check if equal recovery from each stratum not flagged and without missing recoveries] ***\n\n")
+  # cat("*** Test if pooled Petersen is allowable. [Check if equal recovery from each stratum not flagged and without missing recoveries] ***\n\n")
   #browser()
-  select <- select.rel  & (!is.na(apply(m2,1,sum)))
-  if(sum(select)<2){
-    cat("Test for pooling not done because less than 2 release groups remaining\n")
-  }
-  if(sum(select)>=2){
-     temp.n1 <- n1[select]
-     temp.m2 <- m2[select,]
-     test <- TestIfPool( temp.n1, apply(temp.m2,1,sum, na.rm=TRUE))
-     cat("(Large Sample) Chi-square test statistic ", test$chi$statistic," has p-value", test$chi$p.value,"\n\n")
-     temp <- cbind(time[1:length(n1)][select],test$chi$observed, round(test$chi$expected,1), round(test$chi$residuals^2,1))
-     colnames(temp) <- c('time','n1-m2','m2','E[n1-m2]','E[m2]','X2[n1-m2]','X2[m2]')
-     print(temp)
-     cat("\n Be cautious of using this test in cases of small expected values. \n\n")
-  }
+  # select <- select.rel  & (!is.na(apply(m2,1,sum)))
+  # if(sum(select)<2){
+  #   cat("Test for pooling not done because less than 2 release groups remaining\n")
+  # }
+  # if(sum(select)>=2){
+  #    temp.n1 <- n1[select]
+  #    temp.m2 <- m2[select,]
+  #    test <- TestIfPool( temp.n1, apply(temp.m2,1,sum, na.rm=TRUE))
+  #    cat("(Large Sample) Chi-square test statistic ", test$chi$statistic," has p-value", test$chi$p.value,"\n\n")
+  #    temp <- cbind(time[1:length(n1)][select],test$chi$observed, round(test$chi$expected,1), round(test$chi$residuals^2,1))
+  #    colnames(temp) <- c('time','n1-m2','m2','E[n1-m2]','E[m2]','X2[n1-m2]','X2[m2]')
+  #    print(temp)
+  #    cat("\n Be cautious of using this test in cases of small expected values. \n\n")
+  # }
   
   ## Adjust the data for the explicity bad values or other problems
   new.time <- time
@@ -400,15 +400,15 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
   new.u2[time %in% bad.u2]                           <- NA
 
   ## Print out the revised data
-  cat("\n\n*** Revised data *** \n")
-  jump.indicator <- rep('   ', length(u2))
-  jump.indicator[time %in% jump.after]<- '***'
-  ex.n1 <- c(new.n1, rep(NA, length(new.u2)-length(new.n1)))
-  ex.m2 <- rbind(new.m2,matrix(NA, nrow=length(new.u2)-length(new.n1), ncol=ncol(new.m2)))
-  temp<- data.frame(time=new.time, n1=ex.n1, m2=ex.m2, u2=new.u2, logitP.cov=new.logitP.cov,
-                    jump.after=jump.indicator)
-  print(temp)
-  cat("\n\n")
+  # cat("\n\n*** Revised data *** \n")
+  # jump.indicator <- rep('   ', length(u2))
+  # jump.indicator[time %in% jump.after]<- '***'
+  # ex.n1 <- c(new.n1, rep(NA, length(new.u2)-length(new.n1)))
+  # ex.m2 <- rbind(new.m2,matrix(NA, nrow=length(new.u2)-length(new.n1), ncol=ncol(new.m2)))
+  # temp<- data.frame(time=new.time, n1=ex.n1, m2=ex.m2, u2=new.u2, logitP.cov=new.logitP.cov,
+  #                   jump.after=jump.indicator)
+  # print(temp)
+  # cat("\n\n")
 
   ## The NP analysis does not need the expanded m2 array, but this is
   ## needed later on. So, we'd better compute it here. The last column
@@ -423,9 +423,9 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
     expanded.m2[i,ncol(expanded.m2)] <- new.n1[i] - sum(new.m2[i,])
   }
   
-  cat("*** Expanded m2 array with column sum and u2 ***\n\n")
-  save.max.print <- getOption("max.print")
-  options(max.print=.Machine$integer.max)
+  # cat("*** Expanded m2 array with column sum and u2 ***\n\n")
+  # save.max.print <- getOption("max.print")
+  # options(max.print=.Machine$integer.max)
  
   temp <- rbind(expanded.m2, apply(expanded.m2,2,sum, na.rm=TRUE))
   rownames(temp)[nrow(temp)] <- 'Column totals'
@@ -440,9 +440,9 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
   temp <- rbind(temp, c(new.logitP.fixed, rep(NA, ncol(expanded.m2)-length(new.u2)) ))
   rownames(temp)[nrow(temp)] <- "Logit P fixed"
   rownames(temp)[1:length(n1)] <- 1:length(n1)
-  print(temp)
-  options(max.print=save.max.print)
-  sink()
+  # print(temp)
+  # options(max.print=save.max.print)
+  # sink()
   
   # some further checking on u2. Make sure that every columns where there are recoveries has a u2
   if( (length(u2)+1) <= (ncol(temp)-1)) {
@@ -452,7 +452,7 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
      }
   }
 
-  sink(report, append=TRUE)
+  # sink(report, append=TRUE)
 
   # assign the logitP fixed values etc (replicates what was done above, but convenient to put here)
   new.logitP.fixed <- rep(NA, length(new.u2))
@@ -463,47 +463,47 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
   new.m2 <- cbind(new.m2,new.n1-apply(new.m2,1,sum))
 
   ## Print out information on the prior distributions used
-  cat("\n\n*** Information on priors *** \n")
+  # cat("\n\n*** Information on priors *** \n")
 
   ## 1) tauU = (variance of spline coefficients)^-1
-  cat("   Parameters for prior on tauU (variance in spline coefficients): ", tauU.alpha, tauU.beta,
-      " which corresponds to a mean/std dev of 1/var of:",
-      round(tauU.alpha/tauU.beta,2),round(sqrt(tauU.alpha/tauU.beta^2),2),"\n")
+  # cat("   Parameters for prior on tauU (variance in spline coefficients): ", tauU.alpha, tauU.beta,
+  #     " which corresponds to a mean/std dev of 1/var of:",
+  #     round(tauU.alpha/tauU.beta,2),round(sqrt(tauU.alpha/tauU.beta^2),2),"\n")
 
   ## 2) taueU = (variance of errors)^-1
-  cat("   Parameters for prior on taueU (variance of log(U) about spline): ",taueU.alpha, taueU.beta,
-      " which corresponds to a mean/std dev of 1/var of:",
-      round(taueU.alpha/taueU.beta,2),round(sqrt(taueU.alpha/taueU.beta^2),2),"\n")
+  # cat("   Parameters for prior on taueU (variance of log(U) about spline): ",taueU.alpha, taueU.beta,
+  #     " which corresponds to a mean/std dev of 1/var of:",
+  #     round(taueU.alpha/taueU.beta,2),round(sqrt(taueU.alpha/taueU.beta^2),2),"\n")
 
   ## 3) beta.logitP coefficients for covariates for capture probabilities
-  cat("   Parameters for prior on beta.logitP[1] (intercept) (mean, sd): \n", cbind(round(prior.beta.logitP.mean,3), round(prior.beta.logitP.sd,5)),"\n")
+  # # cat("   Parameters for prior on beta.logitP[1] (intercept) (mean, sd): \n", cbind(round(prior.beta.logitP.mean,3), round(prior.beta.logitP.sd,5)),"\n")
 
-  ## 4) tauP = (variance of capture probabilites conditional on covariates)^-1
-  cat("   Parameters for prior on tauP (residual variance of logit(P) after adjusting for covariates): ",tauP.alpha, tauP.beta,
-      " which corresponds to a mean/std dev of 1/var of:",
-      round(tauP.alpha/tauP.beta,2),round(sqrt(tauP.alpha/tauP.beta^2),2),"\n")
+  # ## 4) tauP = (variance of capture probabilites conditional on covariates)^-1
+  # cat("   Parameters for prior on tauP (residual variance of logit(P) after adjusting for covariates): ",tauP.alpha, tauP.beta,
+  #     " which corresponds to a mean/std dev of 1/var of:",
+  #     round(tauP.alpha/tauP.beta,2),round(sqrt(tauP.alpha/tauP.beta^2),2),"\n")
 
   ## 5) tauTT = (variance of continuation ratios for theta)^-1
-  cat("   Parameters for prior on tauTT (variance of continuation ratios for travel times): ",tauTT.alpha, tauTT.beta,
-      " which corresponds to a mean/std dev of 1/var of:",
-      round(tauTT.alpha/tauTT.beta,2),round(sqrt(tauTT.alpha/tauTT.beta^2),2),"\n")
+  # cat("   Parameters for prior on tauTT (variance of continuation ratios for travel times): ",tauTT.alpha, tauTT.beta,
+  #     " which corresponds to a mean/std dev of 1/var of:",
+  #     round(tauTT.alpha/tauTT.beta,2),round(sqrt(tauTT.alpha/tauTT.beta^2),2),"\n")
 
   ## 6) priors on movement rates
-  cat("   Parameters for prior on muTT (movement rates).\n",
-      "      Input values", prior.muTT,"\n",
-      "      which corresponds to \n",
-      "       mean.muTT: ", mean.muTT,"\n",
-      "         sd.muTT: ", sd.muTT,"\n",
-      "   Use the visualize.muTT.prior function for more details on prior on movements\n\n")
+  # cat("   Parameters for prior on muTT (movement rates).\n",
+  #     "      Input values", prior.muTT,"\n",
+  #     "      which corresponds to \n",
+  #     "       mean.muTT: ", mean.muTT,"\n",
+  #     "         sd.muTT: ", sd.muTT,"\n",
+  #     "   Use the visualize.muTT.prior function for more details on prior on movements\n\n")
 
-  cat("\n\nInitial seed for this run is: ",InitialSeed, "\n")
+  # cat("\n\nInitial seed for this run is: ",InitialSeed, "\n")
 
-  sink()
+  # sink()
 
-  if (debug2) {
-    cat("\nprior to formal call to TimeStratPetersenNonDiagError\n")
-    browser()
-  }
+  # if (debug2) {
+  #   cat("\nprior to formal call to TimeStratPetersenNonDiagError\n")
+  #   browser()
+  # }
 
   if (debug)
    {results <- TimeStratPetersenNonDiagErrorNP(
@@ -541,189 +541,189 @@ if(length(prior.beta.logitP.mean) != ncol(logitP.cov) | length(prior.beta.logitP
   ## Now to create the various summary tables of the results
 
   ## Add the pooled Petersen estimators to the result
-  results$PP$using.all.data <-pp 
+  # results$PP$using.all.data <-pp 
     
   Nstrata.rel <- length(n1)
   Nstrata.cap <- ncol(expanded.m2) -1 ## don't forget that last column of m2 is number of fish never seen
 
   # A plot of the observered log(U) on the log scale, and the final mean log(U)
-  plot.df   <- data.frame(time =new.time)
-  plot.df$logUi <-log( c((new.u2[1:Nstrata.rel]+1)*(new.n1+2)/(apply(expanded.m2[,1:Nstrata.cap],1,sum)+1), rep(NA, length(u2)-Nstrata.rel)))
+  # plot.df   <- data.frame(time =new.time)
+  # plot.df$logUi <-log( c((new.u2[1:Nstrata.rel]+1)*(new.n1+2)/(apply(expanded.m2[,1:Nstrata.cap],1,sum)+1), rep(NA, length(u2)-Nstrata.rel)))
 
 # extract the fitted U values
-  results.row.names <- rownames(results$summary)
-  etaU.row.index    <- grep("etaU", results.row.names)
-  etaU<- results$summary[etaU.row.index,]
-  plot.df$logU    =etaU[,"mean"]
-  plot.df$logUlcl =etaU[,"2.5%"]
-  plot.df$logUucl =etaU[,"97.5%"]
+  # results.row.names <- rownames(results$summary)
+  # etaU.row.index    <- grep("etaU", results.row.names)
+  # etaU<- results$summary[etaU.row.index,]
+  # plot.df$logU    =etaU[,"mean"]
+  # plot.df$logUlcl =etaU[,"2.5%"]
+  # plot.df$logUucl =etaU[,"97.5%"]
 
 # extract the spline values
-  logUne.row.index <- grep("logUne", results.row.names)
-  logUne<- results$summary[logUne.row.index,"mean"]
-  plot.df$spline <- results$summary[logUne.row.index,"mean"]
+  # logUne.row.index <- grep("logUne", results.row.names)
+  # logUne<- results$summary[logUne.row.index,"mean"]
+  # plot.df$spline <- results$summary[logUne.row.index,"mean"]
 
   # add limits to the plot to avoid non-monotone secondary axis problems with extreme values
-   plot.df$logUi     <- pmax(-10 , pmin(20, plot.df$logUi))
-   plot.df$logU      <- pmax(-10 , pmin(20, plot.df$logU ))
-   plot.df$logUlcl   <- pmax(-10 , pmin(20, plot.df$logUlcl  ))
-   plot.df$logUucl   <- pmax(-10 , pmin(20, plot.df$logUucl  ))
-   plot.df$spline    <- pmax(-10 , pmin(20, plot.df$spline))
+  #  plot.df$logUi     <- pmax(-10 , pmin(20, plot.df$logUi))
+  #  plot.df$logU      <- pmax(-10 , pmin(20, plot.df$logU ))
+  #  plot.df$logUlcl   <- pmax(-10 , pmin(20, plot.df$logUlcl  ))
+  #  plot.df$logUucl   <- pmax(-10 , pmin(20, plot.df$logUucl  ))
+  #  plot.df$spline    <- pmax(-10 , pmin(20, plot.df$spline))
 
-  fit.plot <- ggplot(data=plot.df, aes_(x=~time))+
-    ggtitle(title, subtitle="Fitted spline curve with 95% credible intervals for estimated log(U[i])")+
-    geom_point(aes_(y=~logUi), color="red", shape=1)+  # open circle
-    xlab("Time Index\nOpen/closed circles - initial and final estimates")+
-    ylab("log(U[i]) + 95% credible interval")+
-    geom_point(aes_(y=~logU), color="black", shape=19)+
-    geom_line (aes_(y=~logU), color="black")+
-    geom_errorbar(aes_(ymin=~logUlcl, ymax=~logUucl), width=.1)+
-    geom_line(aes_(y=~spline),linetype="dashed")+
-    scale_x_continuous(breaks=seq(min(plot.df$time, na.rm=TRUE),max(plot.df$time, na.rm=TRUE),2))+
-    scale_y_continuous(sec.axis = sec_axis(~ exp(.), name="U + 95% credible interval",
-                      breaks=c(1,10,20,50,
-                                 100,200,500,
-                                 1000,2000,5000,
-                                 10000,20000, 50000,
-                                 100000,200000, 500000,
-                                 1000000,2000000,5000000,10000000),
-                      labels = scales::comma))
+  # fit.plot <- ggplot(data=plot.df, aes_(x=~time))+
+  #   ggtitle(title, subtitle="Fitted spline curve with 95% credible intervals for estimated log(U[i])")+
+  #   geom_point(aes_(y=~logUi), color="red", shape=1)+  # open circle
+  #   xlab("Time Index\nOpen/closed circles - initial and final estimates")+
+  #   ylab("log(U[i]) + 95% credible interval")+
+  #   geom_point(aes_(y=~logU), color="black", shape=19)+
+  #   geom_line (aes_(y=~logU), color="black")+
+  #   geom_errorbar(aes_(ymin=~logUlcl, ymax=~logUucl), width=.1)+
+  #   geom_line(aes_(y=~spline),linetype="dashed")+
+  #   scale_x_continuous(breaks=seq(min(plot.df$time, na.rm=TRUE),max(plot.df$time, na.rm=TRUE),2))+
+  #   scale_y_continuous(sec.axis = sec_axis(~ exp(.), name="U + 95% credible interval",
+  #                     breaks=c(1,10,20,50,
+  #                                100,200,500,
+  #                                1000,2000,5000,
+  #                                10000,20000, 50000,
+  #                                100000,200000, 500000,
+  #                                1000000,2000000,5000000,10000000),
+  #                     labels = scales::comma))
 
 
 
-  if(save.output.to.files)ggsave(plot=fit.plot, filename=paste(prefix,"-fit.pdf",sep=""), height=6, width=10, units="in")
-  results$plots$fit.plot <- fit.plot
+  # if(save.output.to.files)ggsave(plot=fit.plot, filename=paste(prefix,"-fit.pdf",sep=""), height=6, width=10, units="in")
+  # results$plots$fit.plot <- fit.plot
 
   
   ## plot the logitP over time
-  logitP.plot <- plot_logitP(title=title, time=new.time, n1=new.n1, m2=expanded.m2, u2=new.u2, 
-                             logitP.cov=new.logitP.cov, results=results,
-                             trunc.logitP=trunc.logitP)
-  if(save.output.to.files)ggsave(plot=logitP.plot, filename=paste(prefix,"-logitP.pdf",sep=""), height=6, width=10, units="in")
-  results$plots$logitP.plot <- logitP.plot
+  # logitP.plot <- plot_logitP(title=title, time=new.time, n1=new.n1, m2=expanded.m2, u2=new.u2, 
+  #                            logitP.cov=new.logitP.cov, results=results,
+  #                            trunc.logitP=trunc.logitP)
+  # if(save.output.to.files)ggsave(plot=logitP.plot, filename=paste(prefix,"-logitP.pdf",sep=""), height=6, width=10, units="in")
+  # results$plots$logitP.plot <- logitP.plot
 
   
   ## Look at autocorrelation function for Ntot
-  mcmc.sample <- data.frame(parm="Utot", sample=results$sims.matrix[,"Utot"], stringsAsFactors=FALSE)
-  acf.Utot.plot <- plot_acf(mcmc.sample)
-  if(save.output.to.files)ggsave(plot=acf.Utot.plot, filename=paste(prefix,"-Utot-acf.pdf",sep=""), height=4, width=6, units="in")
-  results$plots$acf.Utot.plot <- acf.Utot.plot
+  # mcmc.sample <- data.frame(parm="Utot", sample=results$sims.matrix[,"Utot"], stringsAsFactors=FALSE)
+  # acf.Utot.plot <- plot_acf(mcmc.sample)
+  # if(save.output.to.files)ggsave(plot=acf.Utot.plot, filename=paste(prefix,"-Utot-acf.pdf",sep=""), height=4, width=6, units="in")
+  # results$plots$acf.Utot.plot <- acf.Utot.plot
 
   
   ## Look at the shape of the posterior distribution
-  mcmc.sample1 <- data.frame(parm="Utot", sample=results$sims.matrix[,"Utot"], stringsAsFactors=FALSE)
-  mcmc.sample2 <- data.frame(parm="Ntot", sample=results$sims.matrix[,"Ntot"], stringsAsFactors=FALSE)
-  mcmc.sample <- rbind(mcmc.sample1, mcmc.sample2)
-  post.UNtot.plot <- plot_posterior(mcmc.sample)
-  post.UNtot.plot
-  if(save.output.to.files)ggsave(plot=post.UNtot.plot, filename=paste(prefix,"-UNtot-posterior.pdf",sep=""),
-                               height=ifelse(length(unique(mcmc.sample$parm))<=2,4,6), width=6, units="in")
-  results$plots$post.UNtot.plot <- post.UNtot.plot
+  # mcmc.sample1 <- data.frame(parm="Utot", sample=results$sims.matrix[,"Utot"], stringsAsFactors=FALSE)
+  # mcmc.sample2 <- data.frame(parm="Ntot", sample=results$sims.matrix[,"Ntot"], stringsAsFactors=FALSE)
+  # mcmc.sample <- rbind(mcmc.sample1, mcmc.sample2)
+  # post.UNtot.plot <- plot_posterior(mcmc.sample)
+  # post.UNtot.plot
+  # if(save.output.to.files)ggsave(plot=post.UNtot.plot, filename=paste(prefix,"-UNtot-posterior.pdf",sep=""),
+  #                              height=ifelse(length(unique(mcmc.sample$parm))<=2,4,6), width=6, units="in")
+  # results$plots$post.UNtot.plot <- post.UNtot.plot
 
 
   #browser()
   ## Bayesian P-values
   #browser()
-  discrep <-PredictivePosterior.TSPNDENP(new.n1, expanded.m2, new.u2,
-                                         new.logitP.fixed,
-                                         expit(results$sims.list$logitP),
-                                         round(results$sims.list$U),
-                                         results$sims.list$Theta,
-                                         Delta.max)
-  #browser()
-  gof <- PredictivePosteriorPlot.TSPNDE (discrep)
-  if(save.output.to.files)ggsave(gof[[1]],filename=paste(prefix,"-GOF.pdf",sep=""),  height=8, width=8, units="in", dpi=300 )
-  results$plots$gof.plot <- gof
+  # discrep <-PredictivePosterior.TSPNDENP(new.n1, expanded.m2, new.u2,
+  #                                        new.logitP.fixed,
+  #                                        expit(results$sims.list$logitP),
+  #                                        round(results$sims.list$U),
+  #                                        results$sims.list$Theta,
+  #                                        Delta.max)
+  # #browser()
+  # gof <- PredictivePosteriorPlot.TSPNDE (discrep)
+  # if(save.output.to.files)ggsave(gof[[1]],filename=paste(prefix,"-GOF.pdf",sep=""),  height=8, width=8, units="in", dpi=300 )
+  # results$plots$gof.plot <- gof
 
   # create traceplots of logU, U, and logitP (along with R value) to look for non-convergence
   # the plot_trace will return a list of plots (one for each page as needed)
-  varnames <- names(results$sims.array[1,1,])  # extract the names of the variables 
+  # varnames <- names(results$sims.array[1,1,])  # extract the names of the variables 
 
   #browser()
   # Trace plots of logitP
-  trace.plot <- plot_trace(title=title, results=results, parms_to_plot=varnames[grep("^logitP", varnames)])
-  if(save.output.to.files){
-     pdf(file=paste(prefix,"-trace-logitP.pdf",sep=""))
-     plyr::l_ply(trace.plot, function(x){plot(x)})
-     dev.off()
-  }
-  results$plots$trace.logitP.plot <- trace.plot
+  # trace.plot <- plot_trace(title=title, results=results, parms_to_plot=varnames[grep("^logitP", varnames)])
+  # if(save.output.to.files){
+  #    pdf(file=paste(prefix,"-trace-logitP.pdf",sep=""))
+  #    plyr::l_ply(trace.plot, function(x){plot(x)})
+  #    dev.off()
+  # }
+  # results$plots$trace.logitP.plot <- trace.plot
 
   
   # now for the traceplots of logU (etaU), Utot, and Ntot
-  trace.plot <- plot_trace(title=title, results=results, parms_to_plot=varnames[c(grep("Utot",varnames), grep("Ntot",varnames), grep("^etaU", varnames))])
-  if(save.output.to.files){
-     pdf(file=paste(prefix,"-trace-logU.pdf",sep=""))
-     plyr::l_ply(trace.plot, function(x){plot(x)})
-     dev.off()
-  }
-  results$plots$trace.logU.plot <- trace.plot
+  # trace.plot <- plot_trace(title=title, results=results, parms_to_plot=varnames[c(grep("Utot",varnames), grep("Ntot",varnames), grep("^etaU", varnames))])
+  # if(save.output.to.files){
+  #    pdf(file=paste(prefix,"-trace-logU.pdf",sep=""))
+  #    plyr::l_ply(trace.plot, function(x){plot(x)})
+  #    dev.off()
+  # }
+  # results$plots$trace.logU.plot <- trace.plot
 
 
-  sink(report, append=TRUE)
+  # sink(report, append=TRUE)
 
    ## Global summary of results
-  cat("\n\n*** Summary of MCMC results *** \n\n")
-  save.max.print <- getOption("max.print")
-  options(max.print=.Machine$integer.max)
-  print(results, digits.summary=3)#, max=.Machine$integer.max)
-  options(max.print=save.max.print)
+  # cat("\n\n*** Summary of MCMC results *** \n\n")
+  # save.max.print <- getOption("max.print")
+  # options(max.print=.Machine$integer.max)
+  # print(results, digits.summary=3)#, max=.Machine$integer.max)
+  # options(max.print=save.max.print)
   
-  cat("\n\n*** Alternate DIC computation based on p_D = var(deviance)/2 \n")
-  results.row.names <- rownames(results$summary)
-  deviance.row.index<- grep("deviance", results.row.names)
-  deviance          <- results$summary[deviance.row.index,]
-  p.D <- deviance["sd"]^2/2
-  dic <- deviance["mean"]+p.D
-  cat("    D-bar: ", deviance["mean"],";  var(dev): ", deviance["sd"]^2,
-      "; p.D: ", p.D, "; DIC: ", dic)
+  # cat("\n\n*** Alternate DIC computation based on p_D = var(deviance)/2 \n")
+  # results.row.names <- rownames(results$summary)
+  # deviance.row.index<- grep("deviance", results.row.names)
+  # deviance          <- results$summary[deviance.row.index,]
+  # p.D <- deviance["sd"]^2/2
+  # dic <- deviance["mean"]+p.D
+  # cat("    D-bar: ", deviance["mean"],";  var(dev): ", deviance["sd"]^2,
+  #     "; p.D: ", p.D, "; DIC: ", dic)
 
-  ## Summary of population sizes
-  cat("\n\n\n\n*** Summary of Unmarked Population Size ***\n")
-  temp<- results$summary[ grep("Utot", rownames(results$summary)),]
-  old.Rhat <- temp["Rhat"]
-  temp<- formatC(temp, big.mark=",", format="d")
-  temp["Rhat"] <- formatC(old.Rhat,digits=2,format="f",flag="#")
-  print(temp, quote=FALSE)
+  # ## Summary of population sizes
+  # cat("\n\n\n\n*** Summary of Unmarked Population Size ***\n")
+  # temp<- results$summary[ grep("Utot", rownames(results$summary)),]
+  # old.Rhat <- temp["Rhat"]
+  # temp<- formatC(temp, big.mark=",", format="d")
+  # temp["Rhat"] <- formatC(old.Rhat,digits=2,format="f",flag="#")
+  # print(temp, quote=FALSE)
 
-  cat("\n\n*** Summary of Total Population Size *** \n")
-  temp<- results$summary[ grep("Ntot", rownames(results$summary)),]
-  old.Rhat <- temp["Rhat"]
-  temp<- formatC(temp, big.mark=",", format="d")
-  temp["Rhat"] <- formatC(old.Rhat,digits=2,format="f",flag="#")
-  print(temp, quote=FALSE)
-
-
-
-  cat("\n\n\n\n*** Summary of Quantiles of Run Timing *** \n")
-  cat(    "    This is based on the sample weeks provided and the U[i] values \n")
-  q <- RunTime(time=time, U=results$sims.list$U, prob=run.prob)
-  temp <- rbind(apply(q,2,mean), apply(q,2,sd))
-  rownames(temp) <- c("Mean", "Sd")
-  print(round(temp,2))
-
-  # Add the runtiming to the output object
-  results$runTime <- temp
+  # cat("\n\n*** Summary of Total Population Size *** \n")
+  # temp<- results$summary[ grep("Ntot", rownames(results$summary)),]
+  # old.Rhat <- temp["Rhat"]
+  # temp<- formatC(temp, big.mark=",", format="d")
+  # temp["Rhat"] <- formatC(old.Rhat,digits=2,format="f",flag="#")
+  # print(temp, quote=FALSE)
 
 
-  cat("\n\n")
-  cat(paste("*** end of fit *** ", date()))
 
-  sink()
+  # cat("\n\n\n\n*** Summary of Quantiles of Run Timing *** \n")
+  # cat(    "    This is based on the sample weeks provided and the U[i] values \n")
+  # q <- RunTime(time=time, U=results$sims.list$U, prob=run.prob)
+  # temp <- rbind(apply(q,2,mean), apply(q,2,sd))
+  # rownames(temp) <- c("Mean", "Sd")
+  # print(round(temp,2))
 
-  # save the report to a files?
-  if(save.output.to.files)writeLines(stdout, results.filename)
-  results$report <- stdout
+  # # Add the runtiming to the output object
+  # results$runTime <- temp
+
+
+  # cat("\n\n")
+  # cat(paste("*** end of fit *** ", date()))
+
+  # sink()
+
+  # # save the report to a files?
+  # if(save.output.to.files)writeLines(stdout, results.filename)
+  # results$report <- stdout
 
 
   ## add some of the raw data to the bugs object for simplicity in referencing it later
-  results$data <- list( time=time, n1=n1, m2=m2, u2=u2,
-                       jump.after=jump.after,
-                       bad.n1=bad.n1, bad.m2=bad.m2, bad.u2=bad.u2,
-                       logitP.cov=logitP.cov,
-                       version=version, date_run=date(),title=title)
+  # results$data <- list( time=time, n1=n1, m2=m2, u2=u2,
+  #                      jump.after=jump.after,
+  #                      bad.n1=bad.n1, bad.m2=bad.m2, bad.u2=bad.u2,
+  #                      logitP.cov=logitP.cov,
+  #                      version=version, date_run=date(),title=title)
 
-  results$gof <- gof
+  # results$gof <- gof
   
   return(results)
 } ## end of function

@@ -356,17 +356,17 @@ if(debug2) {
 
 
 # create an initial plot of the fit
-plot.data <- data.frame(time=time, 
-                        logUguess=log(Uguess[1:Nstrata.cap]),
-                        spline=SplineDesign %*% init.bU, stringsAsFactors=FALSE)
-init.plot <- ggplot(data=plot.data, aes_(x=~time, y=~logUguess))+
-  ggtitle(title, subtitle="Initial spline fit to estimated log U[i]")+
-  geom_point()+
-  geom_line(aes_(y=~spline))+
-  xlab("Stratum")+ylab("log(U[i])")+
-  scale_x_continuous(breaks=seq(min(plot.data$time, na.rm=TRUE),max(plot.data$time,na.rm=TRUE),2))
+# plot.data <- data.frame(time=time, 
+#                         logUguess=log(Uguess[1:Nstrata.cap]),
+#                         spline=SplineDesign %*% init.bU, stringsAsFactors=FALSE)
+# init.plot <- ggplot(data=plot.data, aes_(x=~time, y=~logUguess))+
+#   ggtitle(title, subtitle="Initial spline fit to estimated log U[i]")+
+#   geom_point()+
+#   geom_line(aes_(y=~spline))+
+#   xlab("Stratum")+ylab("log(U[i])")+
+#   scale_x_continuous(breaks=seq(min(plot.data$time, na.rm=TRUE),max(plot.data$time,na.rm=TRUE),2))
 
-if(save.output.to.files)ggsave(init.plot, filename=paste(prefix,"-initialU.pdf",sep=""), height=4, width=6, units="in")
+# if(save.output.to.files)ggsave(init.plot, filename=paste(prefix,"-initialU.pdf",sep=""), height=4, width=6, units="in")
 #results$plots$plot.init <- init.plot  # do this after running the MCMC chain (see end of function)
 
 
@@ -411,7 +411,7 @@ results <- run.MCMC(modelFile=model.file,
                         working.directory=working.directory,
                         debug=debug)
 
-results$plots$plot.init <- init.plot  # save initial plot to results object
+# results$plots$plot.init <- init.plot  # save initial plot to results object
 
 return(results)
 }

@@ -28,8 +28,8 @@ run.jags <-
              initialSeed,
              working.directory,
              debug=FALSE){
-  cat("\n\n*** Start of call to JAGS \n")
-  cat("Working directory: ",working.directory,"\n")
+  # cat("\n\n*** Start of call to JAGS \n")
+  # cat("Working directory: ",working.directory,"\n")
 
   nIterPostBurnin <- nIter - nBurnin   # Number of iterations to run after burnin
         
@@ -39,7 +39,7 @@ run.jags <-
 
 	## Set seed. We need to set a separate seed for each chain.
 	## We start by setting the seed in R, and then generating nchain values between 1 and 10000000.
-  cat("Initial seed for JAGS set to:", initialSeed, "\n")
+  # cat("Initial seed for JAGS set to:", initialSeed, "\n")
   set.seed(initialSeed)
   initVals <- llply(initVals, function(x){
     # add to this list
@@ -56,15 +56,15 @@ run.jags <-
   #browser()
 
 	# Dump out the initial values (useful for debugging)
-  for (i in 1:nChains) {
-    #file.remove(initFiles[i])
-    initial.values <- initVals[[i]]
-    with(initial.values, dump(names(initial.values), file = initFiles[i]))
-  }
+  # for (i in 1:nChains) {
+  #   #file.remove(initFiles[i])
+  #   initial.values <- initVals[[i]]
+  #   with(initial.values, dump(names(initial.values), file = initFiles[i]))
+  # }
   #browser()     
   parametersToSave <- unique(c(parameters))
 
-  results1 <- R2jags::jags( 
+  results <- R2jags::jags(
   #results1 <- my.jags( 
       data       =dataList,   # list of data variables
       inits      =initVals,   # list/function for initial values
@@ -74,40 +74,40 @@ run.jags <-
       n.iter     =nIter,           # total iterations INCLUDING burn in
       n.burnin   =nBurnin,          # number of burning iterations
       n.thin     =nThin,                # how much to thin
-      DIC=TRUE,                    # is DIC to be computed in both ways
-      pD=TRUE, 
+      DIC=FALSE,                    # is DIC to be computed in both ways
+      # pD=TRUE, 
       jags.seed  = initialSeed,
       working.dir=working.directory      # store results in current working directory
       )
 
 	## save the sample of the posteriors  as a coda file (for debugging)
 	## taken from http://stackoverflow.com/questions/12078152/how-can-i-convert-an-mcmc-list-to-a-bugs-object
-  s2 <- as.array(coda::as.mcmc.list(results1$BUGSoutput))
-  lapply(seq_len(dim(s2)[3]), function(i) {
-      write.table(cbind(rep(seq_len(nrow(s2[,,i])), ncol(s2)), c(s2[,,i])), 
-              paste0(working.directory, '/CODAchain', i, '.txt'),
-              row.names=FALSE, col.names=FALSE)
-  })
-  cat(paste(colnames(s2), 1+(seq_len(ncol(s2))-1) * nrow(s2), nrow(s2)*seq_len(ncol(s2))), 
-               sep='\n', 
-               file=file.path(working.directory, 'codaIndex.txt'))
-  #browser()
+  # s2 <- as.array(coda::as.mcmc.list(results1$BUGSoutput))
+  # lapply(seq_len(dim(s2)[3]), function(i) {
+  #     write.table(cbind(rep(seq_len(nrow(s2[,,i])), ncol(s2)), c(s2[,,i])), 
+  #             paste0(working.directory, '/CODAchain', i, '.txt'),
+  #             row.names=FALSE, col.names=FALSE)
+  # })
+  # cat(paste(colnames(s2), 1+(seq_len(ncol(s2))-1) * nrow(s2), nrow(s2)*seq_len(ncol(s2))), 
+  #              sep='\n', 
+  #              file=file.path(working.directory, 'codaIndex.txt'))
+  # #browser()
 
   
-  results <- results1$BUGSoutput
+  # results <- results1$BUGSoutput
   
   # there is bug in the R2jags::jags code which does not include pD if pD is zero (despite the pD=TRUE being set)
   # see 
   # we need to add back the pD 
-  if(is.null(results$pD)){
-    results$pD <- 0
-    results$DIC2 <- NA
-  }
+  # if(is.null(results$pD)){
+  #   results$pD <- 0
+  #   results$DIC2 <- NA
+  # }
   
-  results$model <- results1$model
-  results$parameters.to.save <- results1$parameters.to.save
-  ## Return results
-  cat("\n\n*** Finished JAGS ***\n\n")
+  # results$model <- results1$model
+  # results$parameters.to.save <- results1$parameters.to.save
+  # ## Return results
+  # cat("\n\n*** Finished JAGS ***\n\n")
 
   return(results)
 }

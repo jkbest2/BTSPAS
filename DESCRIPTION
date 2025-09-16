@@ -1,6 +1,6 @@
 Package: BTSPAS
-Version: 2024.11.1
-Date: 2024-11-01
+Version: 9999.09.10
+Date: 2025-09-10
 Title: Bayesian Time-Stratified Population Analysis
 Authors@R: c(person(given = c("Carl", "J"),
                       family = "Schwarz",
